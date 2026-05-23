@@ -1,13 +1,24 @@
 {
   "name": "AI Wellness Meter",
-  "short_name": "AI Wellness Meter",
-  "description": "AI-powered education companion for university applications, career guidance, and student wellness.",
-  "start_url": "/dashboard",
+  "short_name": "Wellness",
+  "description": "AI-powered student wellness companion with practical, non-clinical guidance.",
+  "id": "/wellness",
+  "start_url": "/wellness",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "background_color": "#0a0a0f",
   "theme_color": "#0a0a0f",
+  "lang": "en-IN",
   "orientation": "portrait-primary",
+  "categories": ["health", "education", "lifestyle"],
   "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "/logo.png",
       "sizes": "512x512",

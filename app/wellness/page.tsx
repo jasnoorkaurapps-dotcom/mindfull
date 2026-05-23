@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AIWorkingOverlay from '@/components/ui/AIWorkingOverlay'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer'
 import { useI18n } from '@/lib/i18n/LanguageProvider'
@@ -14,6 +14,52 @@ const copingOptions = [
 
 const classOptions = ['9', '10', '11', '12', 'Undergraduate', 'Postgraduate', 'Working Professional']
 const concernOptions = ['Anxiety', 'Exam Stress', 'Sleep', 'Loneliness', 'Focus', 'Motivation', 'Family Pressure']
+
+type VoiceTarget = 'name' | 'email' | 'class' | 'concern' | 'feelings'
+
+const VOICE_FIELD_ORDER: VoiceTarget[] = ['name', 'email', 'class', 'concern', 'feelings']
+
+const VOICE_TARGET_LABELS: Record<VoiceTarget, string> = {
+  name: 'Name',
+  email: 'Email',
+  class: 'Class',
+  concern: 'Main Concern',
+  feelings: 'Feelings',
+}
+
+type SpeechRecognitionAlternativeLike = { transcript: string }
+type SpeechRecognitionResultLike = {
+  isFinal: boolean
+  length: number
+  [index: number]: SpeechRecognitionAlternativeLike
+}
+type SpeechRecognitionEventLike = {
+  resultIndex: number
+  results: {
+    length: number
+    [index: number]: SpeechRecognitionResultLike
+  }
+}
+
+type SpeechRecognitionInstance = {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  maxAlternatives: number
+  onstart: (() => void) | null
+  onend: (() => void) | null
+  onerror: ((event: { error: string }) => void) | null
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null
+  start: () => void
+  stop: () => void
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance
+
+type WindowWithSpeech = Window & {
+  webkitSpeechRecognition?: SpeechRecognitionConstructor
+  SpeechRecognition?: SpeechRecognitionConstructor
+}
 
 const EMOTION_KEYWORDS = {
   anxiety: ['anxious', 'worried', 'nervous', 'panic', 'fear', 'scared', 'tense', 'restless', 'overwhelmed'],
@@ -70,6 +116,208 @@ export default function WellnessPage() {
   const [formError, setFormError] = useState('')
   const [feedback, setFeedback] = useState<'yes' | 'partly' | 'no' | null>(null)
   const [followupNote, setFollowupNote] = useState('')
+  const [speechSupported, setSpeechSupported] = useState(false)
+  const [isListening, setIsListening] = useState(false)
+  const [speechTarget, setSpeechTarget] = useState<VoiceTarget>('feelings')
+  const [speechInterim, setSpeechInterim] = useState('')
+  const [speechStatus, setSpeechStatus] = useState('Mic is idle.')
+
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+  const speechTargetRef = useRef<VoiceTarget>('feelings')
+  const queryRef = useRef('')
+
+  useEffect(() => {
+    speechTargetRef.current = speechTarget
+  }, [speechTarget])
+
+  useEffect(() => {
+    queryRef.current = query
+  }, [query])
+
+  const moveToNextVoiceField = () => {
+    setSpeechTarget((prev) => {
+      const currentIndex = VOICE_FIELD_ORDER.indexOf(prev)
+      const nextIndex = currentIndex === VOICE_FIELD_ORDER.length - 1 ? 0 : currentIndex + 1
+      const nextTarget = VOICE_FIELD_ORDER[nextIndex]
+      setSpeechStatus(`Voice target changed to ${VOICE_TARGET_LABELS[nextTarget]}.`)
+      return nextTarget
+    })
+  }
+
+  const normalizeEmailSpeech = (value: string) => {
+    return value
+      .toLowerCase()
+      .replace(/\s+at\s+/g, '@')
+      .replace(/\s+dot\s+/g, '.')
+      .replace(/\s+/g, '')
+  }
+
+  const pickClosestOption = (spoken: string, options: string[]) => {
+    const lower = spoken.trim().toLowerCase()
+    const direct = options.find((option) => option.toLowerCase() === lower)
+    if (direct) return direct
+
+    const includes = options.find((option) => lower.includes(option.toLowerCase()) || option.toLowerCase().includes(lower))
+    if (includes) return includes
+
+    if (lower.includes('under graduate')) return 'Undergraduate'
+    if (lower.includes('post graduate')) return 'Postgraduate'
+    return null
+  }
+
+  const applySpeechToTarget = (transcript: string, target: VoiceTarget) => {
+    const cleaned = transcript.trim()
+    if (!cleaned) return
+
+    if (target === 'name') {
+      setName(cleaned)
+      return
+    }
+
+    if (target === 'email') {
+      setEmail(normalizeEmailSpeech(cleaned))
+      return
+    }
+
+    if (target === 'class') {
+      const matched = pickClosestOption(cleaned, classOptions)
+      if (matched) {
+        setStudentClass(matched)
+        return
+      }
+      setSpeechStatus('Could not match class. Try saying one from the list.')
+      return
+    }
+
+    if (target === 'concern') {
+      const matched = pickClosestOption(cleaned, concernOptions)
+      if (matched) {
+        setMainConcern(matched)
+        return
+      }
+      setSpeechStatus('Could not match concern. Try saying one from the list.')
+      return
+    }
+
+    if (target === 'feelings') {
+      const currentQuery = queryRef.current
+      const combined = currentQuery.trim() ? `${currentQuery.trim()} ${cleaned}` : cleaned
+      handleQueryChange(combined)
+    }
+  }
+
+  const handleSpeechChunk = (rawChunk: string) => {
+    const chunk = rawChunk.trim()
+    if (!chunk) return
+
+    const lower = chunk.toLowerCase()
+    if (lower === 'next field' || lower === 'next') {
+      moveToNextVoiceField()
+      return
+    }
+    if (lower === 'stop listening' || lower === 'stop') {
+      recognitionRef.current?.stop()
+      return
+    }
+    if (lower.startsWith('target name')) {
+      setSpeechTarget('name')
+      setSpeechStatus('Voice target changed to Name.')
+      return
+    }
+    if (lower.startsWith('target email')) {
+      setSpeechTarget('email')
+      setSpeechStatus('Voice target changed to Email.')
+      return
+    }
+    if (lower.startsWith('target class')) {
+      setSpeechTarget('class')
+      setSpeechStatus('Voice target changed to Class.')
+      return
+    }
+    if (lower.startsWith('target concern')) {
+      setSpeechTarget('concern')
+      setSpeechStatus('Voice target changed to Main Concern.')
+      return
+    }
+    if (lower.startsWith('target feelings')) {
+      setSpeechTarget('feelings')
+      setSpeechStatus('Voice target changed to Feelings.')
+      return
+    }
+
+    const activeTarget = speechTargetRef.current
+    applySpeechToTarget(chunk, activeTarget)
+    setSpeechStatus(`Added speech to ${VOICE_TARGET_LABELS[activeTarget]}.`)
+  }
+
+  const startListening = () => {
+    if (!recognitionRef.current) return
+    try {
+      setSpeechStatus(`Listening for ${VOICE_TARGET_LABELS[speechTargetRef.current]}...`)
+      recognitionRef.current.start()
+    } catch {
+      setSpeechStatus('Microphone is already running.')
+    }
+  }
+
+  const stopListening = () => {
+    recognitionRef.current?.stop()
+  }
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const speechWindow = window as WindowWithSpeech
+    const SpeechEngine = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition
+    if (!SpeechEngine) {
+      setSpeechSupported(false)
+      setSpeechStatus('Speech input is not supported in this browser.')
+      return
+    }
+
+    const recognition = new SpeechEngine()
+    recognition.lang = 'en-US'
+    recognition.continuous = true
+    recognition.interimResults = true
+    recognition.maxAlternatives = 1
+
+    recognition.onstart = () => {
+      setIsListening(true)
+    }
+
+    recognition.onend = () => {
+      setIsListening(false)
+      setSpeechInterim('')
+    }
+
+    recognition.onerror = (event) => {
+      setSpeechStatus(`Speech error: ${event.error}`)
+      setIsListening(false)
+    }
+
+    recognition.onresult = (event) => {
+      let interimText = ''
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i]
+        const text = result[0]?.transcript ?? ''
+        if (result.isFinal) {
+          handleSpeechChunk(text)
+        } else {
+          interimText += text
+        }
+      }
+      setSpeechInterim(interimText.trim())
+    }
+
+    recognitionRef.current = recognition
+    setSpeechSupported(true)
+    setSpeechStatus('Speech ready. Choose a field and start speaking.')
+
+    return () => {
+      recognition.stop()
+      recognitionRef.current = null
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -268,6 +516,50 @@ export default function WellnessPage() {
 
         <div className="mb-6 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-xl sm:p-6">
           <h2 className="mb-4 text-base font-bold text-cyan-300">Student Details (Required)</h2>
+
+          <div className="mb-4 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-cyan-200">Voice Fill Assistant</p>
+                <p className="text-xs text-cyan-100/80">Fill all fields by speech. Commands: "next field", "target name", "target email", "target class", "target concern", "target feelings", "stop".</p>
+              </div>
+              <div className="rounded-full border border-cyan-400/40 px-3 py-1 text-xs text-cyan-200">
+                {isListening ? 'Listening now' : 'Not listening'}
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto]">
+              <select
+                value={speechTarget}
+                onChange={(e) => setSpeechTarget(e.target.value as VoiceTarget)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+              >
+                {VOICE_FIELD_ORDER.map((target) => (
+                  <option key={target} value={target}>{VOICE_TARGET_LABELS[target]}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={startListening}
+                disabled={!speechSupported || isListening}
+                className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50"
+              >
+                Start Mic
+              </button>
+              <button
+                type="button"
+                onClick={stopListening}
+                disabled={!speechSupported || !isListening}
+                className="rounded-lg border border-cyan-400/40 bg-transparent px-4 py-2 text-sm font-semibold text-cyan-100 disabled:opacity-50"
+              >
+                Stop Mic
+              </button>
+            </div>
+
+            <p className="mt-2 text-xs text-cyan-100/80">{speechStatus}</p>
+            {speechInterim && <p className="mt-1 text-xs text-cyan-200">Live transcript: {speechInterim}</p>}
+          </div>
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
               <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-300">Name *</label>

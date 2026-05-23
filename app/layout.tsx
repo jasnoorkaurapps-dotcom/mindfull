@@ -4,6 +4,7 @@ import './globals.css'
 import CosmicBackground from '@/components/background/CosmicBackground'
 import { ThemeProvider } from 'next-themes'
 import AppProviders from '@/components/AppProviders'
+import PWARegistrar from '@/components/PWARegistrar'
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -46,6 +47,7 @@ export default function RootLayout({
     <html lang="en-IN" suppressHydrationWarning>
       <body className={`${plusJakarta.variable} font-sans min-h-screen bg-[#0a0a0f] text-zinc-100 antialiased`}>
         <ThemeProvider attribute="data-theme" defaultTheme="dark" storageKey="ai-wellness-meter-theme" enableSystem>
+          <PWARegistrar />
           <CosmicBackground />
           <div className="relative z-10">
             <AppProviders>
