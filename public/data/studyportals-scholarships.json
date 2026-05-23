@@ -1,0 +1,258 @@
+[
+  {
+    "name": "Queen Elizabeth Commonwealth Scholarships",
+    "provider": "ACU (Association of Commonwealth Universities)",
+    "level": "masters",
+    "funding_amount": 0,
+    "funding_note": "Various benefits",
+    "eligibility_type": "merit",
+    "countries": [
+      "UK",
+      "Commonwealth"
+    ],
+    "regions": [
+      "Europe",
+      "Africa",
+      "Asia",
+      "Caribbean"
+    ],
+    "fields": [
+      "All"
+    ],
+    "description": "Fully-funded Master's scholarships for students from Commonwealth countries.",
+    "deadline": "Not specified",
+    "source_url": "https://www.mastersportal.com/scholarships/8521/queen-elizabeth-commonwealth-scholarships.html"
+  },
+  {
+    "name": "Erasmus+ Grants for Study Mobility",
+    "provider": "OeAD, Austria's Agency for Education and Internationalisation",
+    "level": "masters",
+    "funding_amount": 10000,
+    "currency": "EUR",
+    "eligibility_type": "merit",
+    "countries": [
+      "Various"
+    ],
+    "regions": [
+      "Europe"
+    ],
+    "fields": [
+      "All"
+    ],
+    "description": "EU student exchange program covering tuition and living expenses.",
+    "deadline": "Not specified",
+    "source_url": "https://www.mastersportal.com/scholarships/8557/erasmus-grants-for-study-mobility.html"
+  },
+  {
+    "name": "The Rick Blight Leadership in Action Scholarship for Athletes",
+    "provider": "Canadian Men's Health Foundation",
+    "level": "masters,undergraduate",
+    "funding_amount": 2200,
+    "currency": "CAD",
+    "eligibility_type": "merit",
+    "countries": [
+      "Canada"
+    ],
+    "regions": [
+      "North America"
+    ],
+    "fields": [
+      "Sports",
+      "Health",
+      "All"
+    ],
+    "description": "Scholarship for student athletes demonstrating leadership.",
+    "deadline": "01 Sep 2026",
+    "source_url": "https://www.mastersportal.com/scholarships/7078/the-rick-blight-leadership-in-action-scholarship-for-athletes.html"
+  },
+  {
+    "name": "Headway's Book Lovers Scholarship",
+    "provider": "Headway",
+    "level": "masters,undergraduate",
+    "funding_amount": 1500,
+    "currency": "USD",
+    "eligibility_type": "merit",
+    "countries": [
+      "USA",
+      "Various"
+    ],
+    "regions": [
+      "Worldwide"
+    ],
+    "fields": [
+      "Literature",
+      "Education",
+      "All"
+    ],
+    "description": "Scholarship for passionate readers and learners.",
+    "deadline": "15 Sep 2026",
+    "source_url": "https://www.mastersportal.com/scholarships/13428/headways-book-lovers-scholarship.html"
+  },
+  {
+    "name": "Moving Mates Scholarship",
+    "provider": "Moving Mates",
+    "level": "masters,undergraduate",
+    "funding_amount": 3000,
+    "currency": "USD",
+    "eligibility_type": "need",
+    "countries": [
+      "Various"
+    ],
+    "regions": [
+      "Worldwide"
+    ],
+    "fields": [
+      "All"
+    ],
+    "description": "Need-based scholarship to support relocation for studies.",
+    "deadline": "30 Jun 2026",
+    "source_url": "https://www.mastersportal.com/scholarships/8446/moving-mates-scholarship.html"
+  },
+  {
+    "name": "Lawyers of Tomorrow Scholarship",
+    "provider": "Law Offices of James F. DiQuattro",
+    "level": "masters,undergraduate",
+    "funding_amount": 1000,
+    "currency": "USD",
+    "eligibility_type": "merit",
+    "countries": [
+      "USA"
+    ],
+    "regions": [
+      "North America"
+    ],
+    "fields": [
+      "Law"
+    ],
+    "description": "Scholarship for aspiring lawyers.",
+    "deadline": "22 Jun 2026",
+    "source_url": "https://www.mastersportal.com/scholarships/7299/lawyers-of-tomorrow-scholarship.html"
+  },
+  {
+    "name": "The Bill Walsh Scholarship",
+    "provider": "ACES: The Society for Editing",
+    "level": "masters",
+    "funding_amount": 3500,
+    "currency": "USD",
+    "eligibility_type": "merit",
+    "countries": [
+      "USA",
+      "Canada"
+    ],
+    "regions": [
+      "North America"
+    ],
+    "fields": [
+      "Journalism",
+      "Media",
+      "Communications"
+    ],
+    "description": "Scholarship for students pursuing editing and publishing.",
+    "deadline": "15 Nov 2026",
+    "source_url": "https://www.mastersportal.com/scholarships/1876/the-bill-walsh-scholarship.html"
+  },
+  {
+    "name": "Global Tiers for International Online Students - Tier 2",
+    "provider": "Arden University Online",
+    "level": "masters",
+    "funding_amount": 2000,
+    "currency": "GBP",
+    "eligibility_type": "merit",
+    "countries": [
+      "UK"
+    ],
+    "regions": [
+      "Europe"
+    ],
+    "fields": [
+      "All"
+    ],
+    "description": "Financial support for international online learners at Arden University.",
+    "deadline": "Anytime",
+    "source_url": "https://www.mastersportal.com/scholarships/9830/global-tiers-for-international-online-students-tier-2-international-advance.html"
+  },
+  {
+    "name": "LIFE Scholarship",
+    "provider": "LIFE",
+    "level": "undergraduate",
+    "funding_amount": 12000,
+    "currency": "USD",
+    "eligibility_type": "need",
+    "countries": [
+      "USA"
+    ],
+    "regions": [
+      "North America"
+    ],
+    "fields": [
+      "All"
+    ],
+    "description": "Need-based scholarship for undergraduate students.",
+    "deadline": "30 Apr 2026",
+    "source_url": "https://www.bachelorsportal.com/scholarships/8480/life-scholarship.html"
+  },
+  {
+    "name": "Mary Doctor Fine Arts Scholarship",
+    "provider": "Blumenthal Performing Arts",
+    "level": "undergraduate",
+    "funding_amount": 40000,
+    "currency": "USD",
+    "eligibility_type": "merit",
+    "countries": [
+      "USA"
+    ],
+    "regions": [
+      "North America"
+    ],
+    "fields": [
+      "Arts",
+      "Music",
+      "Theater"
+    ],
+    "description": "Major scholarship for performing arts students.",
+    "deadline": "18 Mar 2026",
+    "source_url": "https://www.bachelorsportal.com/scholarships/8918/mary-doctor-fine-arts-scholarship.html"
+  },
+  {
+    "name": "Study Abroad Experience Scholarship",
+    "provider": "Eastern Michigan University",
+    "level": "undergraduate",
+    "funding_amount": 500,
+    "currency": "USD",
+    "eligibility_type": "general",
+    "countries": [
+      "USA"
+    ],
+    "regions": [
+      "North America"
+    ],
+    "fields": [
+      "All"
+    ],
+    "description": "Support for students participating in study abroad programs.",
+    "deadline": "02 Sep 2026",
+    "source_url": "https://www.bachelorsportal.com/scholarships/6029/study-abroad-experience-scholarship.html"
+  },
+  {
+    "name": "Gordon Hay Scholarship",
+    "provider": "Blumenthal Performing Arts",
+    "level": "undergraduate",
+    "funding_amount": 10000,
+    "currency": "USD",
+    "eligibility_type": "merit",
+    "countries": [
+      "USA"
+    ],
+    "regions": [
+      "North America"
+    ],
+    "fields": [
+      "Arts",
+      "Music",
+      "Theater"
+    ],
+    "description": "Scholarship for talented performing arts students.",
+    "deadline": "18 Mar 2026",
+    "source_url": "https://www.bachelorsportal.com/scholarships/8919/gordon-hay-scholarship.html"
+  }
+]
