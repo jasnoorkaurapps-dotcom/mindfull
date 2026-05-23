@@ -21,6 +21,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'AI Wellness Meter - Student Wellness Guidance',
   description: 'AI-powered student wellness companion with practical, non-clinical guidance.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
   manifest: '/manifest.json',
   icons: {
     icon: [
