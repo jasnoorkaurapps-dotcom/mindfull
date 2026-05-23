@@ -47,7 +47,6 @@ export async function POST(request: NextRequest) {
 
     const userBackground = body.user_background ?? {
       name: body.name ?? 'Student',
-      email: body.email ?? 'N/A',
       class: body.class ?? body.major ?? 'N/A',
       major: body.major ?? body.class ?? 'N/A',
       year: body.year ?? 'N/A',
@@ -70,7 +69,7 @@ export async function POST(request: NextRequest) {
     const context = {
       user_background: typeof userBackground === 'object'
         ? userBackground
-        : { name: 'Student', email: 'N/A', class: 'N/A', major: 'N/A', year: 'N/A' },
+        : { name: 'Student', class: 'N/A', major: 'N/A', year: 'N/A' },
       user_state: String(userState),
       detected_emotions: Array.isArray(detectedEmotions) ? detectedEmotions : [],
       main_concern: String(mainConcern),
@@ -109,7 +108,7 @@ Requirements:
 
 Keep it non-judgmental, practical, and concise. Avoid medical diagnoses. Use friendly second-person voice.
 
-Student Profile: ${String((context.user_background as Record<string, unknown>).name ?? 'Student')} | ${String((context.user_background as Record<string, unknown>).email ?? 'N/A')} | Class: ${String((context.user_background as Record<string, unknown>).class ?? 'N/A')}
+Student Profile: ${String((context.user_background as Record<string, unknown>).name ?? 'Student')} | Class: ${String((context.user_background as Record<string, unknown>).class ?? 'N/A')}
 Academic Context: ${context.user_background.major} major, ${context.user_background.year} year
 Main Concern: ${context.main_concern || 'Not explicitly selected'}
 Current State: ${context.user_state}

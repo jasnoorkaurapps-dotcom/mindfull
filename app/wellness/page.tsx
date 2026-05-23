@@ -160,7 +160,6 @@ export default function WellnessPage() {
       body: JSON.stringify({
         query,
         name,
-        email,
         class: studentClass,
         main_concern: mainConcern,
         major: studentClass,
