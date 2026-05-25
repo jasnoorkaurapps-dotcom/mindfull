@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wellness-pwa-v1'
+const CACHE_NAME = 'wellness-pwa-v2'
 const APP_SHELL = [
   '/',
   '/wellness',
@@ -6,6 +6,12 @@ const APP_SHELL = [
   '/logo.png',
   '/favicon.ico',
 ]
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting()
+  }
+})
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -46,6 +52,14 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  // Prefer fresh HTML for page navigations; fall back to cached shell offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(() => caches.match('/wellness'))
+    )
+    return
+  }
+
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached
@@ -56,8 +70,11 @@ self.addEventListener('fetch', (event) => {
             return response
           }
 
-          const responseClone = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone))
+          const contentType = response.headers.get('content-type') || ''
+          if (!contentType.includes('text/html')) {
+            const responseClone = response.clone()
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone))
+          }
           return response
         })
         .catch(() => caches.match('/wellness'))
